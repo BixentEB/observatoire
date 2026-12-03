@@ -46,33 +46,33 @@
     "480": {
      "src": "assets/img/crabe-480.webp",
      "w": 480,
-     "h": 433,
-     "bytes": 25240
+     "h": 480,
+     "bytes": 32358
     },
     "1024": {
      "src": "assets/img/crabe-1024.webp",
      "w": 1024,
-     "h": 923,
-     "bytes": 115818
+     "h": 1024,
+     "bytes": 173372
     }
    },
-   "title": "25 Images to Celebrate NASA’s Chandra 25th Anniversary- Crab Nebula (53893798390).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:25_Images_to_Celebrate_NASA%E2%80%99s_Chandra_25th_Anniversary-_Crab_Nebula_(53893798390).jpg",
-   "author": "NASA's Marshall Space Flight Center",
-   "credit": "25 Images to Celebrate NASA’s Chandra 25th Anniversary: Crab Nebula",
-   "license": "Public domain",
-   "licenseUrl": "",
+   "title": "Crab Nebula (new image from 1999-2000 data) (heic2607b).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Crab_Nebula_(new_image_from_1999-2000_data)_(heic2607b).jpg",
+   "author": "NASA, ESA, STScI, W. Blair (JHU). Image Processing: J. DePasquale (STScI)",
+   "credit": "This media was produced by the Hubble Space Telescope and shared by the European Space Agency under the identifier heic2607b. This tag does not indicate the copyright status of the attached work. A normal copyright tag is still required. See Commons:Licensing.",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
    "source": "Wikimedia Commons",
-   "description": "To celebrate the 25th anniversary of its launch, NASA’s Chandra X-ray Observatory is releasing 25 never-before-seen views of a wide range of cosmic objects. These images, which all include data from Chandra, demonstrate how X-ray astronomy explores all corners of the universe. By combining X-rays fr",
-   "date": "Taken on 13 October 2016, 10:55:32",
+   "description": "This newly processed image comes from data originally captured by the NASA/ESA Hubble Space Telescope in 1999 and 2000. Updated image-processing technology allows for this archival image to be best compared with more recent data, including those captured by Hubble itself. Hubble received a new imagi",
+   "date": "23 March 2026 (upload date)",
    "qid": "Q10934",
-   "sha1": "c2b8d0bf2a325c253a0498dace06a0d7501bc314",
+   "sha1": "864e270c3bfa43f7f1eb7f68b7efc6d2c9e52aec",
    "match": {
     "method": "recherche « Crab Nebula »",
     "confidence": "moyenne"
    },
    "status": "auto",
-   "fetched": "2026-11-08",
+   "fetched": "2026-12-03",
    "uses": [
     "galaxie/crabe",
     "types/remanent"
@@ -446,8 +446,8 @@
    "license": "Public domain",
    "licenseUrl": "",
    "source": "Wikimedia Commons",
-   "description": "Jupiter in true color by Hubble's \"Outer Planet Atmospheres Legacy\" (OPAL) - January 5 2024",
-   "date": "2024-01-05",
+   "description": "Jupiter in true color by Hubble's \"Outer Planet Atmospheres Legacy RUSSIAN AND GERMAN \" - NOVMEBER 30 1410",
+   "date": "1410-11-30",
    "qid": "Q319",
    "sha1": "5ea7409b2721b9fe890e1720ac1a718ba3a6903b",
    "match": {

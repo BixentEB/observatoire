@@ -1,4 +1,4 @@
-# Bibliothèque d'images — rapport du 2026-11-09 00:21 UTC
+# Bibliothèque d'images — rapport du 2026-12-03 03:03 UTC
 
 ## Galaxie d'Andromède (`m31`)
 - Identification : **Q2469** — recherche « Andromeda Galaxy », confiance moyenne
@@ -19,14 +19,14 @@
 ## Nébuleuse du Crabe (`crabe`)
 - Identification : **Q10934** — recherche « Crab Nebula », confiance moyenne
     candidat Q10934 « nébuleuse du Crabe » — nature : supernova remnant, astronomical radio source, infrared source, astrophysical x-ray source — retenu
-- Image principale Wikidata (P18) : 25 Images to Celebrate NASA’s Chandra 25th Anniversary- Crab Nebula (53893798390).jpg
-- Fichier : [25 Images to Celebrate NASA’s Chandra 25th Anniversary- Crab Nebula (53893798390).jpg](https://commons.wikimedia.org/wiki/File:25_Images_to_Celebrate_NASA%E2%80%99s_Chandra_25th_Anniversary-_Crab_Nebula_(53893798390).jpg) — 4123 × 3716
-- Licence : Public domain ✔
-- Auteur : NASA's Marshall Space Flight Center
-- Crédit : 25 Images to Celebrate NASA’s Chandra 25th Anniversary: Crab Nebula
+- Image principale Wikidata (P18) : Crab Nebula (new image from 1999-2000 data) (heic2607b).jpg
+- Fichier : [Crab Nebula (new image from 1999-2000 data) (heic2607b).jpg](https://commons.wikimedia.org/wiki/File:Crab_Nebula_(new_image_from_1999-2000_data)_(heic2607b).jpg) — 3864 × 3864
+- Licence : CC BY 4.0 ✔
+- Auteur : NASA, ESA, STScI, W. Blair (JHU). Image Processing: J. DePasquale (STScI)
+- Crédit : This media was produced by the Hubble Space Telescope and shared by the European Space Agency under the identifier heic2607b. This tag does not indicate the copyright status of the attached work. A normal copyright tag is still required. See Commons:Licensing.
 - Nature détectée : **photo**
-- Description : To celebrate the 25th anniversary of its launch, NASA’s Chandra X-ray Observatory is releasing 25 never-before-seen views of a wide range of cosmic objects. These images, which all include data from Chandra, demonstrate 
-- Fichier inchangé : rien à télécharger.
+- Description : This newly processed image comes from data originally captured by the NASA/ESA Hubble Space Telescope in 1999 and 2000. Updated image-processing technology allows for this archival image to be best compared with more rec
+- Téléchargé et converti : 480 px 31 Ko, 1024 px 169 Ko
 - Candidats NASA (à valider, non utilisés) :
   - PIA03606 — « Most Detailed Image of the Crab Nebula » (JPL, 2005-12-01) https://images.nasa.gov/details/PIA03606
   - GSFC_20171208_Archive_e000053 — « Observatories Combine to Crack Open the Crab Nebula » (GSFC, 2017-12-08) https://images.nasa.gov/details/GSFC_20171208_Archive_e000053
@@ -172,7 +172,7 @@
 - Auteur : NASA/STSCI (S.T.A.R.S)
 - Crédit : https://hubblesite.org/contents/media/images/2024/009/01HPMN3ZGXFN1E0M1W5Y8AVCAM?news=true
 - Nature détectée : **photo**
-- Description : Jupiter in true color by Hubble's "Outer Planet Atmospheres Legacy" (OPAL) - January 5 2024
+- Description : Jupiter in true color by Hubble's "Outer Planet Atmospheres Legacy RUSSIAN AND GERMAN " - NOVMEBER 30 1410
 - Fichier inchangé : rien à télécharger.
 
 ## Saturne (`saturne`)
@@ -292,8 +292,10 @@
 - Identification : **Q2565** — recherche « Titan », confiance moyenne
     candidat Q716 « titane » — nature : chemical element, simple substance, lithophile element — écarté (nature)
     candidat Q59801025 « Titan » — nature : online database, biological database — écarté (nature)
+    candidat Q779016 « Titan » — nature : literary work — écarté (nature)
     candidat Q7809721 « Titan » — nature : video game — écarté (nature)
-    candidat Q2565 « Titan » — nature : moon of saturn — retenu
+    candidat Q4354440 « Titan » — nature : literary work — écarté (nature)
+    candidat Q2565 « Titan » — nature : moon of saturn, regular moon — retenu
 - Image principale Wikidata (P18) : Titan in true color by Kevin M. Gill.jpg
 - Fichier : [Titan in true color by Kevin M. Gill.jpg](https://commons.wikimedia.org/wiki/File:Titan_in_true_color_by_Kevin_M._Gill.jpg) — 750 × 750
 - Licence : CC BY 2.0 ✔
@@ -606,7 +608,16 @@
 - Fichier inchangé : rien à télécharger.
 
 ## Ryugu (`ryugu`)
-- ✘ Erreur : HTTP Error 429: Too Many Requests
+- Identification : **Q1385178** — recherche « 162173 Ryugu », confiance moyenne
+    candidat Q1385178 « (162173) Ryugu » — nature : potentially hazardous asteroid, near-earth asteroid — retenu
+- Image principale Wikidata (P18) : Ryugu rotation.gif
+- Fichier : [Ryugu rotation.gif](https://commons.wikimedia.org/wiki/File:Ryugu_rotation.gif) — 250 × 246
+- Licence : CC BY 4.0 ✔
+- Auteur : Meli thev
+- Crédit : DARTS archive + Own work
+- Nature détectée : **photo**
+- Description : Rotation gif of 162173 Ryugu.Image Credit: JAXA Hayabusa 2 ONC-T v-filterDate observation: 2018-07-10
+- Fichier inchangé : rien à télécharger.
 
 ## Plaque de Pioneer (`plaque-pioneer`)
 - Identification : **Q412** — recherche « Pioneer plaque », confiance moyenne
@@ -656,7 +667,7 @@
 - Crédit : http://www.cosmovisions.com/meteoritesChrono.htm
 - Nature détectée : **photo**
 - Description : Orgueil meteorite individual
-- Téléchargé et converti : 480 px 22 Ko, 1024 px 22 Ko
+- Fichier inchangé : rien à télécharger.
 
 ---
-Téléchargements : 1. Poids total des images : 5361 Ko.
+Téléchargements : 1. Poids total des images : 5424 Ko.
