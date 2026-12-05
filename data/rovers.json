@@ -1,6 +1,6 @@
 {
  "source": "NASA/JPL, cartes de suivi des rovers (MMGIS)",
- "gen": "2026-12-04",
+ "gen": "2026-12-05",
  "rovers": {
   "perseverance": {
    "lon": 77.23322,
@@ -12,11 +12,11 @@
    "src": "https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints_current.json"
   },
   "curiosity": {
-   "lon": 137.3886,
-   "lat": -4.82712,
-   "sol": 5091,
+   "lon": 137.38841,
+   "lat": -4.82761,
+   "sol": 5093,
    "site": 127,
-   "drive": 246,
+   "drive": 468,
    "date": null,
    "src": "https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints_current.json"
   }
