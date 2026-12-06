@@ -24,7 +24,8 @@
     { id: 'types', label: 'Types d\'objets', theme: true, title: 'Les types d\'objets' },
     { id: 'echelles', label: 'Échelles', theme: true, title: 'De l\'atome à l\'Univers' },
     { id: 'artefacts', label: 'Artefacts', theme: true, title: 'La bibliothèque du ciel' },
-    { id: 'questions', label: 'Questions', theme: true, title: 'Les grandes questions' }
+    { id: 'questions', label: 'Questions', theme: true, title: 'Les grandes questions' },
+    { id: 'anatomie', label: 'Anatomie', theme: true, title: 'Couches et bords' }
   ];
   function hex(c) { return '#' + ('000000' + (c >>> 0).toString(16)).slice(-6); }
   function colorOf(b) { return b.id === 'soleil' ? '#ffb23e' : b.look && b.look.c ? hex(b.look.c[1]) : '#8f96b8'; }
@@ -63,7 +64,7 @@
       h.push('<div id="atlas-body"></div>');
       root.innerHTML = h.join('');
       var tb = root.querySelector('#atlas-body');
-      if (scope === 'visiteurs') visiteurs(tb, sub); else if (scope === 'types') types(tb, sub); else if (scope === 'artefacts') OBS.atlasArtefacts(tb); else if (scope === 'questions') OBS.atlasQuestions(tb, sub); else echelles(tb);
+      if (scope === 'visiteurs') visiteurs(tb, sub); else if (scope === 'types') types(tb, sub); else if (scope === 'artefacts') OBS.atlasArtefacts(tb); else if (scope === 'questions') OBS.atlasQuestions(tb, sub); else if (scope === 'anatomie') OBS.atlasAnatomie(tb, sub); else echelles(tb);
       OBS.armPinch(root); return;
     }
     lastLevel = scope;

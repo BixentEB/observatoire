@@ -1600,3 +1600,34 @@ body.at-edge [data-z="1"]:not([disabled]) { color: #ffd690; border-color: rgba(2
 .lbl.is-gap .dot { display: none; }
 .lbl.is-halo .nm { font-style: italic; letter-spacing: .04em; color: rgba(255, 226, 176, .7); }
 .lbl.is-halo[data-k="noire"] .nm { color: rgba(160, 180, 255, .75); }
+
+/* ---------- Atlas › Anatomie : coupes en éventail des couches et des bords ---------- */
+.an-plate h2 { margin: 18px 0 6px; font: 600 22px var(--display); }
+.an-intro { color: var(--soft); max-width: 760px; }
+.an-h { margin: 22px 0 6px; font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.an-fig { margin: 10px 0; overflow-x: auto; }
+.an-fig svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.an-dec { fill: none; stroke: rgba(170, 180, 220, .12); stroke-width: 1; }
+.an-tick { fill: var(--faint); font: 10px var(--mono); text-anchor: middle; }
+.an-zone { fill: var(--c); fill-opacity: .14; stroke: var(--c); stroke-opacity: .35; stroke-width: .8; }
+.an-zone.hyp { fill-opacity: .07; stroke-dasharray: 3 4; }
+.an-zl { fill: var(--c); font: italic 12.5px var(--body); text-anchor: middle; paint-order: stroke; stroke: rgba(5, 7, 16, .85); stroke-width: 3px; }
+.an-edge { fill: none; stroke: #ff9a6b; stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .85; }
+.an-edge.est { stroke-dasharray: 2 6; }
+.an-el { fill: #ffc9a8; font: 11.5px var(--body); paint-order: stroke; stroke: rgba(5, 7, 16, .9); stroke-width: 3px; }
+.an-mk { fill: var(--fg); }
+.an-ml { fill: var(--soft); font: 10.5px var(--body); text-anchor: middle; }
+.an-c { fill: var(--accent); }
+.an-cl { fill: var(--accent); font: 11px var(--mono); }
+.an-p-halo { fill: rgba(255, 226, 176, .05); stroke: rgba(255, 226, 176, .3); stroke-dasharray: 3 5; }
+.an-p-thick { fill: rgba(207, 220, 255, .12); }
+.an-p-disk { fill: rgba(207, 220, 255, .55); }
+.an-p-bulge { fill: rgba(244, 199, 122, .45); }
+.an-p-sun { fill: #ffd27a; }
+.an-rows .flag { margin-right: 6px; vertical-align: 1px; }
+@media (max-width: 720px) {
+  .an-fig svg { min-width: 640px; }
+  .an-fig { margin: 10px -14px; padding: 0 14px; }
+  .an-zl { font-size: 17px; } .an-el { font-size: 15.5px; } .an-ml, .an-tick { font-size: 14px; } .an-cl { font-size: 14px; }
+  .an-fig::after { content: '← glisser pour voir toute la coupe →'; display: block; text-align: center; font: 10.5px var(--mono); color: var(--faint); margin-top: 4px; position: sticky; left: 0; }
+}
