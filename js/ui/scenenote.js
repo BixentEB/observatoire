@@ -11,7 +11,8 @@
   var NOTES = {
     galaxie: ['Lire la Voie lactée', [
       ['#f4c77a', 'Personne n\'a jamais vu notre galaxie de l\'extérieur : sa forme est reconstituée d\'après les mesures. Les grains de lumière ne sont pas des étoiles une à une ; chacun en figure des millions.'],
-      ['#bfe0ff', 'Les repères nommés (nébuleuses, amas, trou noir central) sont, eux, à leur position mesurée.']]],
+      ['#bfe0ff', 'Les repères nommés (nébuleuses, amas, trou noir central) sont, eux, à leur position mesurée.'],
+      ['#ffe2b0', 'Le disque est vraiment plat (100 000 années-lumière de large, 1 000 à 3 000 d\'épaisseur) : né d\'un nuage de gaz qui s\'effondrait en tournant. Les étoiles au-dessus et au-dessous forment le halo, une sphère diffuse ; le halo de matière noire, invisible, l\'enveloppe de très loin. Son bord est gondolé, comme l\'a mesuré le satellite Gaia (réglages).']]],
     'groupe-local': ['Lire le Groupe local', [
       ['#d8dcff', 'Chaque forme est une galaxie entière, à sa position mesurée. Leur aspect est reconstitué : vues d\'ici, la plupart ne sont que de pâles taches.'],
       ['#8aa6ff', 'La brume bleutée autour de la Voie lactée et d\'Andromède figure leurs halos de gaz et de matière noire : invisibles à l\'œil, mais bien réels.']]],

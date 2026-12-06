@@ -489,7 +489,7 @@
   function renderGalaxy(id) {
     var it = OBS.galaxy.get(id), d = it.def, h = [];
     current = { level: 'galaxie', id: id }; clearInterval(liveTimer);
-    var col = d.sun ? '#ffd27a' : d.arm ? '#9aa6d8' : d.exo ? '#9fe3b0' : '#bfe0ff';
+    var col = d.sun ? '#ffd27a' : d.halo === 'noire' ? '#8fa8ff' : d.halo ? '#ffe2b0' : d.arm ? '#9aa6d8' : d.exo ? '#9fe3b0' : '#bfe0ff';
     h.push('<div class="c-head"><p class="c-kind">' + esc(d.arm ? 'Bras spiral · ' + (d.arm.alias || '') : d.kind) + '</p><h2 class="c-name"><span class="c-swatch" style="background:' + col + ';color:' + col + '"></span>' + esc(d.name) + '</h2>' +
       '<button class="c-min" type="button" aria-label="Réduire la console">▾</button><button class="c-close" type="button" aria-label="Fermer">✕</button></div><div class="c-body">');
     if (d.exo) {
@@ -499,6 +499,14 @@
         '<div><span>Étoile</span><b>' + esc(d.spec) + '</b></div><div><span>Constellation</span><b>' + esc(d.cons) + '</b></div></div></section>');
       h.push('<p class="c-text">' + esc(d.text) + '</p>');
       h.push('<section class="c-sec"><div class="c-chips"><button class="chip chip-go" type="button" data-visit="' + d.id + '">Visiter le système →</button></div></section>');
+    } else if (d.halo === 'etoiles') {
+      h.push('<div class="c-flags">' + flag('real', 'Existence', 'mesurée', 'vieilles étoiles et amas globulaires repérés autour du disque (Gaia, relevés SDSS)') + flag('adapt', 'Contour', 'schématique', 'sphère de 30 kpc (≈ 100 000 al) de rayon ; le halo s\'étend en réalité plus loin, de plus en plus clairsemé') + '</div>');
+      h.push('<p class="c-text">Autour du disque plat s\'étend une sphère très diffuse de vieilles étoiles et d\'environ 150 amas globulaires, comme Oméga du Centaure. Elle ne contient qu\'environ 1 % des étoiles de la galaxie. Ces étoiles sont nées avant que le disque ne s\'aplatisse, ou viennent de petites galaxies avalées par la Voie lactée ; comme les étoiles ne se percutent presque jamais, rien ne les a ramenées dans le plan.</p>');
+      h.push('<section class="c-sec"><h3>Pourquoi le disque est plat</h3><p class="c-text">La galaxie est née d\'un immense nuage de gaz qui s\'effondrait en tournant. Les mouvements de haut en bas se sont annulés dans les collisions du gaz ; la rotation, elle, s\'est conservée : le nuage s\'est aplati en une crêpe qui tourne, comme le système solaire ou les anneaux de Saturne. Le disque mesure environ 100 000 années-lumière de diamètre pour 1 000 à 3 000 d\'épaisseur.</p></section>');
+    } else if (d.halo === 'noire') {
+      h.push('<div class="c-flags">' + flag('real', 'Masse', 'mesurée', 'déduite de la vitesse des étoiles, des amas globulaires et des galaxies satellites (≈ 1 000 milliards de masses solaires au total)') + flag('adapt', 'Contour', 'indicatif', 'sphère de 200 kpc (≈ 650 000 al) de rayon ; la matière noire n\'a pas de bord net et reste invisible') + '</div>');
+      h.push('<p class="c-text">Invisible, la matière noire forme autour de la galaxie un halo à peu près sphérique, des dizaines de fois plus étendu que le disque et environ dix fois plus massif que toutes les étoiles et tout le gaz réunis. On ne le voit pas : on mesure sa gravité, qui fait tourner les étoiles du bord du disque bien plus vite que ne le permettrait la seule matière visible.</p>');
+      h.push('<p class="c-text">Ce que c\'est reste inconnu : probablement des particules qui n\'émettent ni n\'absorbent la lumière. Dézoomez pour le voir en entier : il englobe aussi les Nuages de Magellan.</p>');
     } else if (d.arm) {
       var A = d.arm;
       h.push('<div class="c-flags">' + flag('real', 'Tracé', 'mesuré en partie', 'distances de masers mesurées par interférométrie radio (Reid et al. 2019)') + flag('sim', 'Suite', 'reconstituée', 'au-delà des portions mesurées, le bras est prolongé avec le même enroulement') + '<a class="flag-help" href="#/methode">?</a></div>');

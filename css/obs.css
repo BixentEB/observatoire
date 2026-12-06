@@ -1598,3 +1598,5 @@ body.at-edge [data-z="1"]:not([disabled]) { color: #ffd690; border-color: rgba(2
 }
 .lbl.is-gap .nm { font-style: italic; color: rgba(170, 186, 220, .75); border: 1px dashed rgba(143, 163, 200, .45); background: rgba(6, 9, 20, .35); }
 .lbl.is-gap .dot { display: none; }
+.lbl.is-halo .nm { font-style: italic; letter-spacing: .04em; color: rgba(255, 226, 176, .7); }
+.lbl.is-halo[data-k="noire"] .nm { color: rgba(160, 180, 255, .75); }

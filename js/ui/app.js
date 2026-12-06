@@ -359,6 +359,11 @@
     sNames.value = get('obs.names') || 'all'; namesView();
     sNames.addEventListener('change', function () { set('obs.names', sNames.value); namesView(); });
     /* Volume local : halos des groupes de galaxies (reconstitution de leur étendue) */
+    var sHalo = $('s-halo'), sWarp = $('s-warp');   // Voie lactée : halos (étoiles, matière noire) et gondolement du disque
+    sHalo.value = get('obs.halo') || 'deux'; OBS.galaxy.setHalo(sHalo.value);
+    sHalo.addEventListener('change', function () { set('obs.halo', sHalo.value); OBS.galaxy.setHalo(sHalo.value); });
+    sWarp.checked = get('obs.gondole') !== 'non'; OBS.galaxy.setWarp(sWarp.checked);
+    sWarp.addEventListener('change', function () { set('obs.gondole', sWarp.checked ? 'oui' : 'non'); OBS.galaxy.setWarp(sWarp.checked); });
     var sBasin = $('s-basin');
     sBasin.checked = get('obs.bassin') !== 'non'; OBS.laniakea.setBasin(sBasin.checked);
     sBasin.addEventListener('change', function () { set('obs.bassin', sBasin.checked ? 'oui' : 'non'); OBS.laniakea.setBasin(sBasin.checked); });

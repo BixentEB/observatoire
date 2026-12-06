@@ -40,22 +40,31 @@
 
   /* ---------- nuages de points ---------- */
   var VERT = [
-    'attribute float aSize; attribute vec3 aColor; attribute float aEx; uniform float uPR,uScaleH,uUnc; varying vec3 vC; varying float vA;',
+    'attribute float aSize; attribute vec3 aColor; attribute float aEx; attribute float aWarp; uniform float uPR,uScaleH,uUnc,uWarp; varying vec3 vC; varying float vA;',
     // mode « mesuré / reconstitué » : les portions de bras extrapolées s'estompent et virent au gris
-    'void main(){ vC=mix(aColor, vec3(dot(aColor,vec3(0.33)))*0.22, uUnc*aEx); vec4 mv=modelViewMatrix*vec4(position,1.0); float s=aSize*uPR*uScaleH/max(-mv.z,0.001);',
+    'void main(){ vC=mix(aColor, vec3(dot(aColor,vec3(0.33)))*0.22, uUnc*aEx); vec4 mv=modelViewMatrix*vec4(position+vec3(0.0,uWarp*aWarp,0.0),1.0); float s=aSize*uPR*uScaleH/max(-mv.z,0.001);',
     // un point plus petit qu'un pixel garde sa part de lumière au lieu de scintiller
     '  vA=s<1.6?max(s/1.6,0.0)*max(s/1.6,0.0)+0.04:1.0; gl_PointSize=clamp(s,1.6,9.0*uPR); gl_Position=projectionMatrix*mv; }'
   ].join('\n');
   var FRAG_ADD = 'varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-0.5); float a=1.0-smoothstep(0.0,0.5,d); gl_FragColor=vec4(vC*a*a*vA,1.0); }';
   var FRAG_DUST = 'varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-0.5); float a=1.0-smoothstep(0.1,0.5,d); gl_FragColor=vec4(vC,a*0.16*vA); }';
 
-  function cloud(n, fill, dust) {
+  /* gondolement du bord du disque, d'après Gaia (Poggio et al. 2020 ; Chen et al. 2019), simplifié : rien en deçà de 9 kpc du centre,
+     puis le bord se relève vers le nord du côté où la galaxie tourne (longitudes ≈ 90°) et descend de l'autre côté,
+     d'environ 0,8 kpc à 16 kpc ; ligne des nœuds à ≈ 17° de la direction du Soleil */
+  function warpAt(x, z) {
+    var R = Math.hypot(x, z) / KPC; if (R <= 9) return 0;
+    var phi = Math.atan2(-z, -x) - 17 * D2R;
+    return .017 * (R - 9) * (R - 9) * KPC * Math.sin(phi);
+  }
+  function cloud(n, fill, dust, disk) {
+    var warp = new Float32Array(n);
     var pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), ex = new Float32Array(n), p = { x: 0, y: 0, z: 0, r: 1, g: 1, b: 1, s: 1, x2: 0 };
     var k = 0;
     for (var i = 0; i < n; i++) {
       p.x2 = 0;
       if (!fill(p, i)) continue;
-      ex[k] = p.x2;
+      ex[k] = p.x2; warp[k] = disk ? warpAt(p.x, p.z) : 0;
       pos[k * 3] = p.x; pos[k * 3 + 1] = p.y; pos[k * 3 + 2] = p.z;
       col[k * 3] = p.r; col[k * 3 + 1] = p.g; col[k * 3 + 2] = p.b; size[k] = p.s; k++;
     }
@@ -64,7 +73,8 @@
     g.setAttribute('aColor', new T.BufferAttribute(col.subarray(0, k * 3), 3));
     g.setAttribute('aSize', new T.BufferAttribute(size.subarray(0, k), 1));
     g.setAttribute('aEx', new T.BufferAttribute(ex.subarray(0, k), 1));
-    var u = { uPR: { value: PR }, uScaleH: { value: 500 }, uUnc: { value: 0 } }; uniforms.push(u);
+    g.setAttribute('aWarp', new T.BufferAttribute(warp.subarray(0, k), 1));
+    var u = { uPR: { value: PR }, uScaleH: { value: 500 }, uUnc: { value: 0 }, uWarp: { value: L.warp ? 1 : 0 } }; uniforms.push(u);
     var m = new T.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: dust ? FRAG_DUST : FRAG_ADD, transparent: true, depthWrite: false,
       blending: dust ? T.NormalBlending : T.AdditiveBlending });
     var pts = new T.Points(g, m); pts.frustumCulled = false; if (dust) pts.renderOrder = 2; scene.add(pts);
@@ -75,6 +85,25 @@
 
   /* une portion de bras est « mesurée » si son azimut est dans la plage couverte par les masers */
   function extrap(A, beta) { return beta >= A.mesure[0] && beta <= A.mesure[1] ? 0 : 1; }
+  L.warp = true;
+  L.setWarp = function (on) { L.warp = !!on; uniforms.forEach(function (u) { if (u.uWarp) u.uWarp.value = on ? 1 : 0; }); };
+  /* halos : le halo d'étoiles (≈ 1 % des étoiles, une sphère diffuse de quelques centaines de milliers d'années-lumière)
+     et le halo de matière noire (invisible, ≈ 200 kpc de rayon, l'essentiel de la masse) ; sphères à bord lumineux, à l'échelle */
+  var haloObjs = { etoiles: [], noire: [] };
+  L.halo = 'deux';
+  L.setHalo = function (v) {
+    L.halo = v;
+    haloObjs.etoiles.forEach(function (o) { o.visible = v !== 'non'; });
+    haloObjs.noire.forEach(function (o) { o.visible = v === 'deux'; });
+    items.forEach(function (it) { if (it.def.halo) it.el.style.display = (it.def.halo === 'noire' ? v === 'deux' : v !== 'non') ? '' : 'none'; });
+    if (controls) controls.maxDistance = v === 'deux' ? 15000 : 4200;
+  };
+  function rimSphere(r, color, op) {
+    var m = new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color(color) }, uOp: { value: op } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide,
+      vertexShader: 'varying vec3 vN,vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+      fragmentShader: 'uniform vec3 uC; uniform float uOp; varying vec3 vN,vV; void main(){ float f=1.0-abs(dot(vN,vV)); gl_FragColor=vec4(uC*uOp*pow(f,3.0),1.0); }' });
+    var s = new T.Mesh(new T.SphereGeometry(r, 64, 40), m); s.renderOrder = -2; scene.add(s); return s;
+  }
   L.setUnc = function (on) { L.unc = !!on; uniforms.forEach(function (u) { u.uUnc.value = on ? 1 : 0; }); OBS.emit('unc', L.unc); };
 
   /* échantillonne un point le long d'un bras (pondéré par la longueur) */
@@ -119,7 +148,7 @@
       p.x = R * Math.cos(th); p.z = R * Math.sin(th); p.y = gauss() * (thick ? 9 : 3);
       var w = .14 + .2 * Math.random(); p.r = w * 1.0; p.g = w * .9; p.b = w * .76; p.s = .9 + Math.random() * .8;
       return true;
-    });
+    }, false, true);
     // 2. barre et bulbe : vieilles étoiles jaune-orangé
     cloud(Math.round(N * .2), function (p) {
       var bulge = Math.random() < .35, a, b, c;
@@ -139,7 +168,7 @@
       if (hii) { p.r = .85; p.g = .42; p.b = .58; p.s = 1.6 + Math.random() * 1.6; }
       else { var v = .5 + .7 * Math.random(); p.r = v * .74; p.g = v * .85; p.b = v; p.s = 1 + Math.random() * 1.4; }
       return true;
-    });
+    }, false, true);
     // 3 bis. lueur des bras et de la barre : gros points très pâles, qui lient les étoiles en un voile continu
     cloud(Math.round(N * .07), function (p) {
       if (Math.random() < .25) {
@@ -152,7 +181,7 @@
       p.x = tmpA.x * KPC + tmpA.nx * off; p.z = tmpA.z * KPC + tmpA.nz * off; p.y = gauss() * 2;
       var k = tab.A.major ? 1 : .7; p.r = .022 * k; p.g = .028 * k; p.b = .04 * k; p.s = 10 + Math.random() * 10;
       return true;
-    });
+    }, false, true);
     // 4. halo : étoiles éparses et amas globulaires (répartition indicative)
     cloud(Math.round(N * .02), function (p) {
       var r = expo(4 * KPC) + 1 * KPC, th = Math.random() * TAU, ph = Math.acos(2 * Math.random() - 1);
@@ -185,7 +214,7 @@
       p.y = gauss() * 1.2;
       p.r = .05; p.g = .035; p.b = .025; p.s = 4 + Math.random() * 5;
       return true;
-    }, true);
+    }, true, true);
 
     // lueur diffuse du disque, sous les étoiles (adoucit le grain)
     var c = document.createElement('canvas'); c.width = c.height = 512; var g = c.getContext('2d');
@@ -227,6 +256,13 @@
       var hit = new T.Mesh(hitGeo, hitMat); hit.position.copy(pos); hit.userData.id = A.id; scene.add(hit); hits.push(hit);
       add(A.id, { id: A.id, name: A.name, arm: A }, pos, 'is-region');
     });
+    haloObjs.etoiles.push(rimSphere(30 * KPC, 0xffe2b0, .2));
+    haloObjs.noire.push(rimSphere(200 * KPC, 0x8fa8ff, .32));
+    [['halo-etoiles', 'Halo d\'étoiles', 'etoiles', 30], ['halo-noire', 'Halo de matière noire', 'noire', 200]].forEach(function (h) {
+      var pos = h[2] === 'noire' ? new T.Vector3(0, -h[3] * KPC * .97, 0) : new T.Vector3(-h[3] * KPC * .7, h[3] * KPC * .7, 0);   // sur le bord : en haut à gauche, en bas pour la matière noire
+      add(h[0], { id: h[0], name: h[1], halo: h[2], kind: h[2] === 'noire' ? 'Matière noire' : 'Halo stellaire' }, pos, 'is-region is-halo');
+      byId[h[0]].el.setAttribute('data-k', h[2]);
+    });
     function add(id, def, pos, cls) {
       var el = document.createElement('button'); el.type = 'button'; el.className = 'lbl ' + cls;
       el.innerHTML = '<span class="dot"></span><span class="nm">' + OBS.esc(def.name) + (def.sun ? ' <em>vous êtes ici</em>' : '') + '</span>';
@@ -234,13 +270,14 @@
       el.addEventListener('pointerenter', function () { hover = id; });
       el.addEventListener('pointerleave', function () { if (hover === id) hover = null; });
       labelsContainer.appendChild(el);
-      var it = { id: id, def: def, pos: pos, el: el, arm: !!def.arm };
+      var it = { id: id, def: def, pos: pos, el: el, arm: !!def.arm || !!def.halo };
       items.push(it); byId[id] = it;
     }
 
     controls = L.controls = new T.OrbitControls(camera, OBS.engine.canvas);
     controls.enableDamping = true; controls.dampingFactor = .08; controls.screenSpacePanning = true; controls.zoomSpeed = .9; controls.rotateSpeed = .5;
     controls.minDistance = 4; controls.maxDistance = 4200; controls.enabled = false;
+    L.setHalo(L.halo); L.setWarp(L.warp);
     controls.addEventListener('start', function () { flight = null; });
     var cv = OBS.engine.canvas, down = { x: 0, y: 0 }, ray = new T.Raycaster(), ndc = new T.Vector2();
     function pick(cx, cy) {
@@ -286,6 +323,7 @@
   function ease(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   function viewDist(it) {
     if (!it) return homeCam(tmp).length();
+    if (it.def.halo) return (it.def.halo === 'noire' ? 200 : 30) * KPC * 3.2;   // le halo entier, vu de loin
     if (it.arm) return 520;
     if (it.exo) return 70 * Math.max(1, .95 / camera.aspect);
     var d = it.def.id === 'soleil-g' ? 240 : it.def.id === 'sgra' ? 160 : it.def.gal ? 420 : it.def.ly > 50000 ? 600 : 120;
@@ -377,7 +415,7 @@
     if (flight) {
       flight.t += dt;
       var k = Math.min(1, flight.t / flight.dur), e = ease(k);
-      var it = flight.id ? byId[flight.id] : null, tgt = it ? it.pos : tmp2.set(0, 0, 0);
+      var it = flight.id ? byId[flight.id] : null, tgt = it && !it.def.halo ? it.pos : tmp2.set(0, 0, 0);
       var dTo = viewDist(it), dFrom = Math.max(flight.fromOff.length(), .01);
       var dir = tmp.copy(flight.fromOff).normalize();
       if (!it) dir.lerp(homeCam(v3).normalize(), e).normalize();
