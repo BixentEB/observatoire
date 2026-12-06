@@ -1,5 +1,5 @@
 /* ======================================================================
-   OBSERVATOIRE — Atlas › Anatomie : les couches et les bords de chaque niveau (#/atlas/anatomie/<planche>)
+   OBSERVATOIRE — Atlas › <lieu> › Structure : les couches et les bords de chaque niveau (#/atlas/<lieu>/structure)
    Une planche par niveau, pour ne pas surcharger la scène 3D : une coupe en éventail sur une échelle logarithmique
    (chaque arc multiplie la distance par dix), les zones en couleur, les « bords » en tirets, puis un tableau qui dit
    pour chaque couche si elle est mesurée, estimée ou supposée, avec ses sources.
@@ -141,11 +141,12 @@
     return s.join('');
   }
 
-  OBS.atlasAnatomie = function (root, sub) {
-    var p = P.filter(function (x) { return x.id === sub; })[0] || P[1];
-    var chips = '<div class="v-filter" role="group" aria-label="Planches">' + P.map(function (x) { return '<a class="chip" href="#/atlas/anatomie/' + x.id + '" aria-pressed="' + (x === p) + '">' + esc(x.n) + '</a>'; }).join('') + '</div>';
-    root.innerHTML = '<p>Les couches et les bords de chaque niveau, sur une planche à part pour ne pas surcharger la scène. Chaque arc de la coupe multiplie la distance par dix ; les bords sont en tirets (tirets espacés : bord estimé ou conventionnel).</p>' + chips +
-      '<section class="an-plate"><h2>' + esc(p.t) + '</h2><p class="an-intro">' + esc(p.intro) + '</p>' +
+  /* Atlas › <lieu> › Structure (#/atlas/<lieu>/structure) */
+  OBS.anatomieOf = function (id) { return P.filter(function (x) { return x.id === id; })[0] || null; };
+  OBS.atlasStructure = function (root, id) {
+    var p = OBS.anatomieOf(id); if (!p) return;
+    root.innerHTML = '<section class="an-plate"><h2>' + esc(p.t) + '</h2><p class="an-intro">' + esc(p.intro) + '</p>' +
+      '<p class="note">Coupe du centre vers l\'extérieur : chaque arc multiplie la distance par dix. Les zones sont en couleur, les bords en tirets (tirets espacés : bord estimé ou conventionnel).</p>' +
       '<div class="an-fig">' + fan(p) + '</div>' + (p.profile ? '<h3 class="an-h">Vue de côté, à l\'échelle</h3><div class="an-fig">' + profile() + '</div>' : '') +
       '<h3 class="an-h">Couche par couche</h3><div class="rows an-rows">' + p.rows.map(function (r) {
         return '<article class="row"><div class="row-h"><h3>' + esc(r[0]) + '</h3><p class="row-kind">' + esc(r[1]) + '</p></div><div class="row-b"><p><span class="flag ' + NAT[r[2]][1] + '">' + NAT[r[2]][0] + '</span> ' + esc(r[3]) + '</p></div></article>';

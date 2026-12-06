@@ -24,8 +24,7 @@
     { id: 'types', label: 'Types d\'objets', theme: true, title: 'Les types d\'objets' },
     { id: 'echelles', label: 'Échelles', theme: true, title: 'De l\'atome à l\'Univers' },
     { id: 'artefacts', label: 'Artefacts', theme: true, title: 'La bibliothèque du ciel' },
-    { id: 'questions', label: 'Questions', theme: true, title: 'Les grandes questions' },
-    { id: 'anatomie', label: 'Anatomie', theme: true, title: 'Couches et bords' }
+    { id: 'questions', label: 'Questions', theme: true, title: 'Les grandes questions' }
   ];
   function hex(c) { return '#' + ('000000' + (c >>> 0).toString(16)).slice(-6); }
   function colorOf(b) { return b.id === 'soleil' ? '#ffb23e' : b.look && b.look.c ? hex(b.look.c[1]) : '#8f96b8'; }
@@ -53,7 +52,8 @@
     var LVL = OBS.scaleLevel(scope), soon = LVL && !OBS.scaleAvail(LVL);          // niveau prévu sur la règle, pas encore construit
     if (!soon && !SCOPES.some(function (s) { return s.id === scope; })) scope = 'systeme';
     var S = soon ? { id: scope, label: LVL.n } : SCOPES.filter(function (s) { return s.id === scope; })[0], sub = view;
-    view = view === 'liste' || view === 'unites' ? view : 'carte';
+    var hasS = OBS.anatomieOf && OBS.anatomieOf(scope);
+    view = view === 'liste' || view === 'unites' || (view === 'structure' && hasS) ? view : 'carte';
     var h = [], themes = SCOPES.filter(function (s) { return s.theme; });
     h.push('<p class="p-kicker">Atlas</p><h1>' + esc(S.title || S.label) + '</h1>');
     // les lieux sont sur la règle des échelles ; restent en onglets « Lieux » (retour à la règle) et les thèmes
@@ -64,7 +64,7 @@
       h.push('<div id="atlas-body"></div>');
       root.innerHTML = h.join('');
       var tb = root.querySelector('#atlas-body');
-      if (scope === 'visiteurs') visiteurs(tb, sub); else if (scope === 'types') types(tb, sub); else if (scope === 'artefacts') OBS.atlasArtefacts(tb); else if (scope === 'questions') OBS.atlasQuestions(tb, sub); else if (scope === 'anatomie') OBS.atlasAnatomie(tb, sub); else echelles(tb);
+      if (scope === 'visiteurs') visiteurs(tb, sub); else if (scope === 'types') types(tb, sub); else if (scope === 'artefacts') OBS.atlasArtefacts(tb); else if (scope === 'questions') OBS.atlasQuestions(tb, sub); else echelles(tb);
       OBS.armPinch(root); return;
     }
     lastLevel = scope;
@@ -72,13 +72,15 @@
       (soon || scope === 'au-dela' ? '' : '<div class="tabs tabs-view" role="tablist" aria-label="Vue">' +
         '<a class="tab tab-view" href="#/atlas/' + scope + '/carte" aria-selected="' + (view === 'carte') + '">Carte</a>' +
         '<a class="tab tab-view" href="#/atlas/' + scope + '/liste" aria-selected="' + (view === 'liste') + '">Liste</a>' +
-        '<a class="tab tab-view" href="#/atlas/' + scope + '/unites" aria-selected="' + (view === 'unites') + '">Unités</a></div>') +
+        '<a class="tab tab-view" href="#/atlas/' + scope + '/unites" aria-selected="' + (view === 'unites') + '">Unités</a>' +
+        (hasS ? '<a class="tab tab-view" href="#/atlas/' + scope + '/structure" aria-selected="' + (view === 'structure') + '" title="Les couches et les bords de ce niveau">Structure</a>' : '') + '</div>') +
       '<div id="atlas-body"></div></div></div>');
     root.innerHTML = h.join('');
     OBS.scaleNav(root.querySelector('.sn'), scope, soon ? null : view);
     var body = root.querySelector('#atlas-body');
     if (soon) body.innerHTML = OBS.band(LVL.band, esc(LVL.n), LVL.s, null) + '<p class="note">Ce niveau est en préparation : sa carte viendra ici, à partir de catalogues publiés (distances mesurées des galaxies). En attendant, les niveaux précédents sont sur la règle.</p>';
     else if (view === 'unites') unites(body);
+    else if (view === 'structure') OBS.atlasStructure(body, scope);
     else if (scope === 'galaxie') view === 'liste' ? galaxie(body) : carteGalaxie(body);
     else if (scope === 'groupe-local') view === 'liste' ? groupeLocal(body) : carteGroupeLocal(body);
     else if (scope === 'volume-local') OBS.atlasVolume(body, view);

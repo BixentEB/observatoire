@@ -44,7 +44,7 @@
   /* host : conteneur de la règle ; cur : id du niveau affiché ; view : carte | liste | unites */
   OBS.scaleNav = function (host, curId, view) {
     var cur = Math.max(0, LV.map(function (l) { return l.id; }).indexOf(curId)), mode, open;
-    function link(i) { var l = LV[i]; return '#/atlas/' + l.id + (ok(l) && view ? '/' + view : ''); }
+    function link(i) { var l = LV[i]; return '#/atlas/' + l.id + (ok(l) && view && !(view === 'structure' && !(OBS.anatomieOf && OBS.anatomieOf(l.id))) ? '/' + view : ''); }
     function go(i) { i = Math.max(0, Math.min(LV.length - 1, i)); if (i !== cur) location.hash = link(i); else if (mode === 'tel') { open = false; draw(); } }
     function search() { return '<label class="sn-search"><span aria-hidden="true">⌕</span><span class="sr-only">Chercher un objet</span><input type="search" placeholder="Chercher un objet…" autocomplete="off"></label>'; }
     function steps(full) {
