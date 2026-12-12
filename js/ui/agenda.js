@@ -83,6 +83,7 @@
   var fT = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
   var fD = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   var fDs = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+  var fDl = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   var fM = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
   var fMs = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
   var fMshort = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });   // téléphone : « Nov. 2026 »
@@ -203,11 +204,25 @@
       [Y - 1, Y, Y + 1].forEach(function (yy) {
         var guess = E.jdOf(new Date(Date.UTC(yy, 0, 1))) + E.n360(s[1] + 1.397 * ((yy - 2000) / 100) - 280.2) / .98565;   // approximation, puis calcul exact
         var fn = function (jd) { var T = (jd - 2451545) / 36525; return E.n180(E.sun(jd).lon - 1.396971 * T - s[1]); };
-        var jd = E.root(fn, guess - 6, guess + 6), md = L.moonAt(jd), lit = Math.round(md.frac * 100);
-        push({ jd: jd, cat: 'filantes', prio: s[7], t: 'Pic des ' + s[0], short: s[0], ico: ICO.filantes, anim: 'filante', sh: s,
+        var jd = E.root(fn, guess - 6, guess + 6);
+        /* nuit d'observation : le pic tombe souvent en journée ; on retient la nuit dont le cœur (3 h, radiant haut) est le plus proche du pic */
+        var pd = E.dateOf(jd), m3 = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate(), 3), dh = (jd - E.jdOf(m3)) * 24;
+        if (dh > 12) m3 = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() + 1, 3); else if (dh < -12) m3 = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() - 1, 3);
+        var eve = new Date(m3.getFullYear(), m3.getMonth(), m3.getDate() - 1, 21), j3 = E.jdOf(m3), md = L.moonAt(j3), lit = Math.round(md.frac * 100),
+          mUp = E.altOf('lune', j3, P.lat, P.lon) > 0, after = jd > j3,
+          night = 'la nuit du ' + (eve.getMonth() === m3.getMonth() ? fDl.format(eve).replace(/ \S+$/, '') : fDl.format(eve)) + ' au ' + fDl.format(m3),
+          moonTxt = 'Cette nuit-là, la Lune est éclairée à ' + lit + ' %' + (lit < 5 ? ' : ciel noir, conditions idéales.' : !mUp ? ' et sous l\'horizon au cœur de la nuit : bonnes conditions.' : lit > 60 ? ' et encore levée au cœur de la nuit : elle gênera.' : ' et encore levée au cœur de la nuit : elle masquera les plus faibles.'),
+          when = 'À observer ' + night + ', de la fin de soirée jusqu\'à l\'aube, loin des lumières, en laissant 20 minutes aux yeux pour s\'habituer au noir. ' + (pd.getHours() >= 21 || pd.getHours() < 6 ? 'Le pic tombe pendant cette nuit' : 'C\'est la nuit la plus proche du pic (' + fDl.format(pd) + ' à ' + hm(jd) + (pd.getHours() >= 7 && pd.getHours() < 18 ? ', en plein jour' : '') + ')') + ' ; la nuit ' + (after ? 'suivante' : 'précédente') + ' reste intéressante, avec moins de météores.';
+        push({ jd: jd, cat: 'filantes', prio: s[7], t: 'Pic des ' + s[0], short: s[0], ico: ICO.filantes, anim: 'filante', sh: s, night: night,
           body: ['Jusqu\'à ' + s[3] + ' météores par heure dans un ciel parfaitement noir, radiant au zénith (taux horaire zénithal) ; en pratique souvent deux à trois fois moins. Active du ' + s[2] + '.',
-            'Ce sont les poussières laissées par ' + s[4] + ', qui brûlent dans l\'atmosphère à ' + s[5] + ' km/s. Elles semblent venir de la constellation ' + s[6] + '.' + (s[8] ? ' ' + s[8] : ''),
-            'Mieux après minuit, loin des lumières, en laissant 20 minutes aux yeux pour s\'habituer au noir. Lune éclairée à ' + lit + ' %' + (lit > 60 ? ' : elle gênera.' : lit < 25 ? ' : bonnes conditions.' : '.')],
+            when + ' ' + moonTxt,
+            'Ce sont les poussières laissées par ' + s[4] + ', qui brûlent dans l\'atmosphère à ' + s[5] + ' km/s. Elles semblent venir de la constellation ' + s[6] + '.' + (s[8] ? ' ' + s[8] : '')],
+          link: ['Les visiteurs du système solaire', '#/atlas/visiteurs'] });
+        /* le soir où commence la nuit d'observation, s'il n'est pas le jour du pic : un rappel dans sa case */
+        if (key(eve) !== key(pd)) push({ jd: E.jdOf(eve), allDay: true, cat: 'filantes', prio: s[7], t: s[0] + ' : nuit d\'observation (pic le ' + fDl.format(pd) + ')', short: s[0] + ' (nuit)', ico: ICO.filantes, sh: s,
+          body: [cap(night) + ' est la meilleure pour voir les ' + s[0] + ' : le pic tombe le ' + fDl.format(pd) + ' à ' + hm(jd) + ', ' + (pd.getHours() >= 7 && pd.getHours() < 18 ? 'en plein jour, ' : '') + 'et cette nuit en est la plus proche.',
+            'De la fin de soirée jusqu\'à l\'aube, avec un pic d\'activité quand le radiant est au plus haut, vers 2 h – 4 h. ' + moonTxt,
+            'Jusqu\'à ' + s[3] + ' météores par heure dans un ciel parfaitement noir ; en pratique souvent deux à trois fois moins.'],
           link: ['Les visiteurs du système solaire', '#/atlas/visiteurs'] });
       });
     });
