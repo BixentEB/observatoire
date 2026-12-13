@@ -83,12 +83,31 @@
   OBS.buildSky = buildSky;
 
   /* ---------- textures : chargées en arrière-plan, la scène s'affiche sans les attendre ---------- */
-  var loader = new T.TextureLoader();
+  /* Le décodage des images se fait hors du fil principal (createImageBitmap) quand le navigateur le permet,
+     et l'envoi à la carte graphique est étalé : une texture toutes les 90 ms au plus, pour que tourner ou zoomer
+     au moment où une carte arrive ne fasse pas d'à-coup. */
+  var loader = new T.TextureLoader(), bmLoader = null;
+  try {
+    var isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    if (typeof createImageBitmap === 'function' && T.ImageBitmapLoader && !isSafari) bmLoader = new T.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY' });
+  } catch (e) { bmLoader = null; }
+  var upQ = [], lastUp = 0;
+  function finish(tx, cb) {
+    tx.anisotropy = Math.min(4, (OBS.engine.renderer && OBS.engine.renderer.capabilities.getMaxAnisotropy()) || 1);
+    upQ.push([tx, cb]);
+  }
+  function pumpUploads(now) {
+    if (!upQ.length || now - lastUp < 90) return;
+    lastUp = now; var it = upQ.shift(), r = OBS.engine.renderer;
+    try { if (r && r.initTexture) r.initTexture(it[0]); } catch (e) {}
+    it[1](it[0]);
+  }
   function loadTex(file, cb) {
-    loader.load('textures/' + file, function (tx) {
-      tx.anisotropy = Math.min(4, (OBS.engine.renderer && OBS.engine.renderer.capabilities.getMaxAnisotropy()) || 1);
-      cb(tx);
-    }, undefined, function () { /* texture absente : on garde le rendu procédural */ });
+    var fail = function () { /* texture absente : on garde le rendu procédural */ };
+    if (bmLoader) bmLoader.load('textures/' + file, function (bmp) {
+      var tx = new T.Texture(bmp); tx.flipY = false; tx.needsUpdate = true; finish(tx, cb);
+    }, undefined, function () { loader.load('textures/' + file, function (tx) { finish(tx, cb); }, undefined, fail); });
+    else loader.load('textures/' + file, function (tx) { finish(tx, cb); }, undefined, fail);
   }
 
   function glowTexture(stops) {
@@ -153,7 +172,7 @@
   L.planetMaterial = planetMaterial;
 
   /* ---------- construction ---------- */
-  var bodies = [], byId = {}, hitMeshes = [], sphereGeo, shellGeo, sunMesh, sunMat, sunGlowA, sunGlowB, belts = [], regionAnchors = [];
+  var bodies = [], byId = {}, hitMeshes = [], sphereGeo, lowGeo, shellGeo, sunMesh, sunMat, sunGlowA, sunGlowB, belts = [], regionAnchors = [];
   var orbitGroup = new T.Group(); scene.add(orbitGroup);
   var builtJd = 0;
 
@@ -170,6 +189,7 @@
     labelsEl = L.labelsEl = labelsContainer;
     sphereGeo = new T.SphereGeometry(1, cfg.seg[0], cfg.seg[1]);
     shellGeo = new T.SphereGeometry(1, 64, 48);
+    lowGeo = new T.SphereGeometry(1, 32, 20);        // astres lointains (quelques pixels) et zones cliquables invisibles
     L.sky = buildSky(renderer); scene.add(L.sky);
 
     // Soleil
@@ -180,7 +200,7 @@
     scene.add(sunGlowA); scene.add(sunGlowB);
     scene.add(new T.AmbientLight(0x1a2236, .5));
     scene.add(new T.PointLight(0xfff1dc, 1.6, 0));
-    var sunHit = new T.Mesh(sphereGeo, new T.MeshBasicMaterial({ visible: false })); sunHit.scale.setScalar(SUN_R * 1.2); sunHit.userData.id = 'soleil';
+    var sunHit = new T.Mesh(lowGeo, new T.MeshBasicMaterial({ visible: false })); sunHit.scale.setScalar(SUN_R * 1.2); sunHit.userData.id = 'soleil';
     scene.add(sunHit); hitMeshes.push(sunHit);
     var sunBody = { id: 'soleil', def: OBS.byId.soleil, r: SUN_R, pos: new T.Vector3(), hit: sunHit, helio: { x: 0, y: 0, z: 0 } };
     bodies.push(sunBody); byId.soleil = sunBody;
@@ -225,8 +245,12 @@
       mesh.geometry = hdGeo; P.surf = surf;
       P.sites = (surf.sites || []).map(function (sd) { return { def: sd, obj: latLonObj(sd.lat, sd.lon, new T.Vector3()), world: new T.Vector3(), nrm: new T.Vector3() }; });
     }
-    if (d.tex) loadTex(d.tex, function (tx) { mat.uniforms.uMap.value = tx; mat.uniforms.uHasMap.value = 1; mat.uniforms.uRelief.value = 0; });   // pas de faux relief tiré des couleurs
-    if (d.night) loadTex(d.night, function (tx) { mat.uniforms.uNight.value = tx; mat.uniforms.uHasNight.value = 1; });
+    P.loadBase = function () {                    // cartes de base : tout de suite pour les planètes, à l'approche pour les lunes
+      P.loadBase = null;
+      if (d.tex) loadTex(d.tex, function (tx) { mat.uniforms.uMap.value = tx; mat.uniforms.uHasMap.value = 1; mat.uniforms.uRelief.value = 0; });   // pas de faux relief tiré des couleurs
+      if (d.night) loadTex(d.night, function (tx) { mat.uniforms.uNight.value = tx; mat.uniforms.uHasNight.value = 1; });
+    };
+    if (!d.moon) P.loadBase();
     var look = d.look || {};
     if (look.shell) {
       var sm = new T.ShaderMaterial({ uniforms: { uAtmo: { value: C(look.atmo) }, uK: { value: look.shell.s }, uCmax: { value: Math.sqrt(1 - 1 / (look.shell.k * look.shell.k)) }, uSun: { value: sunPos } },
@@ -249,7 +273,7 @@
       P.tail = [makeTail(0x7fb4ff, .5), makeTail(0xffe2a8, .6)];
       P.coma = sprite(softTex, 1, 0); holder.add(P.coma);
     }
-    var hit = new T.Mesh(sphereGeo, new T.MeshBasicMaterial({ visible: false }));
+    var hit = new T.Mesh(lowGeo, new T.MeshBasicMaterial({ visible: false }));
     hit.userData.id = d.id; holder.add(hit); P.hit = hit; hitMeshes.push(hit);
     bodies.push(P); byId[d.id] = P;
     if (d.moon && byId[d.parent]) byId[d.parent].moonsOf.push(P);
@@ -274,7 +298,7 @@
     var mat = planetMaterial(d.look || {}, r), mesh = new T.Mesh(sphereGeo, mat); mesh.scale.setScalar(r); spin.add(mesh);
     var ring = new T.Sprite(new T.SpriteMaterial({ map: askTex, transparent: true, depthWrite: false, depthTest: false }));
     ring.scale.setScalar(r * .62); ring.renderOrder = 4; holder.add(ring);
-    var hit = new T.Mesh(sphereGeo, new T.MeshBasicMaterial({ visible: false })); hit.userData.id = P.id; holder.add(hit); hitMeshes.push(hit);
+    var hit = new T.Mesh(lowGeo, new T.MeshBasicMaterial({ visible: false })); hit.userData.id = P.id; holder.add(hit); hitMeshes.push(hit);
     P.r = r; P.holder = holder; P.spin = spin; P.mesh = mesh; P.mat = mat; P.hit = hit; P.pole = new T.Vector3(0, 1, 0); P.moonsOf = []; P.theoRing = ring;
   }
 
@@ -792,7 +816,7 @@
       var mk = new T.Sprite(new T.SpriteMaterial({ map: markTex, sizeAttenuation: false, transparent: true, depthWrite: false, opacity: .7 }));
       mk.scale.set(MARK, MARK, 1); mk.renderOrder = 3; holder.add(mk);
       var P = { id: d.id, def: d, craft: true, r: .012, holder: holder, mark: mk, pos: new T.Vector3(), helio: { x: 0, y: 0, z: 0 }, on: false, host: null, rel: new T.Vector3() };
-      var hit = new T.Mesh(sphereGeo, new T.MeshBasicMaterial({ visible: false })); hit.userData.id = d.id; holder.add(hit); P.hit = hit; hitMeshes.push(hit);
+      var hit = new T.Mesh(lowGeo, new T.MeshBasicMaterial({ visible: false })); hit.userData.id = d.id; holder.add(hit); P.hit = hit; hitMeshes.push(hit);
       bodies.push(P); byId[d.id] = P; crafts.push(P); makeLabel(P);
       P.el.classList.add('is-craft');
     });
@@ -1201,6 +1225,7 @@
   /* ---------- boucle ---------- */
   var lastJd = null, v3 = new T.Vector3(), camSpace = new T.Vector3(), sunDir = new T.Vector3();
   L.update = function (dt, now) {
+    pumpUploads(performance.now());
     var jd = OBS.time.jd, jdSpin = OBS.time.jdSpin;
     if (Math.abs(jd - builtJd) > 18262) rebuildOrbits(jd);
     if (jd !== lastJd) { place(jd, jdSpin); updateBelts(jd, lastJd === null); lastJd = jd; }
@@ -1261,6 +1286,11 @@
     bodies.forEach(function (P) {
       var dist = camera.position.distanceTo(P.pos);
       P.rPx = (P.r || 1) / (dist * tanHalf) * (H / 2);
+      if (P.mesh && P.mat && !P.region && !P.craft) {                // niveau de détail : sphère légère tant que l'astre fait moins de 24 px
+        var g = P.rPx < 24 ? lowGeo : (P.surf ? hdGeo : sphereGeo);
+        if (g && P.mesh.geometry !== g) P.mesh.geometry = g;
+      }
+      if (P.loadBase && (P.rPx > 2.5 || (P.def.parent && byId[P.def.parent] && byId[P.def.parent].rPx > 18))) P.loadBase();
       P._cam = dist;
       var lon = layerOn(P);
       if (P.holder && !P.craft) P.holder.visible = lon;
