@@ -27,6 +27,18 @@
       }
     }
   };
+  var gpu = null, lost = 0;
+  function gpuName() {
+    if (gpu) return gpu;
+    try {
+      var gl = OBS.engine.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+      gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      gpu = String(gpu).replace(/^ANGLE \((.*)\)$/, '$1').slice(0, 90);
+      if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) gpu = '⚠ AUCUNE (rendu logiciel) — ' + gpu;
+    } catch (e) { gpu = '?'; }
+    return gpu;
+  }
+  try { OBS.engine.canvas.addEventListener('webglcontextlost', function () { lost++; }); } catch (e) {}
   function draw() {
     if (!box) { box = document.createElement('div'); box.id = 'diag'; document.body.appendChild(box);
       box.style.cssText = 'position:fixed;z-index:9999;top:70px;right:12px;width:300px;padding:10px 12px;background:rgba(0,0,0,.85);color:#cfe;font:11px/1.45 monospace;border:1px solid #456;border-radius:8px;white-space:pre-wrap;pointer-events:auto'; }
@@ -39,6 +51,7 @@
       'images/s ' + fps.toFixed(0) + ' · pire image (5 s) ' + Math.round(mx) + ' ms\n' +
       'calcul JS / image ' + (n ? (su / n).toFixed(1) : 0) + ' ms · envoi au GPU ' + (n ? (sr / n).toFixed(1) : 0) + ' ms\n' +
       (info && OBS.diag.info ? 'appels de dessin ' + OBS.diag.info.c + ' · triangles ' + OBS.diag.info.t + ' · points ' + OBS.diag.info.p + '\ntextures ' + info.memory.textures + ' · géométries ' + info.memory.geometries + '\n' : '') +
+      'carte graphique : ' + gpuName() + (lost ? ' · contexte perdu ' + lost + ' fois' : '') + '\n' +
       'mémoire JS ' + mem + ' · pixels ' + (R ? R.getPixelRatio().toFixed(2) : '?') + ' × ' + window.innerWidth + '×' + window.innerHeight + '\n' +
       '\nBLOCAGES (> 200 ms) : durée · dont JS · niveau · caméra · à t s\n' +
       (freezes.length ? freezes.map(function (f) { return f.gap + ' ms · ' + (f.away ? 'onglet quitté' : 'JS ' + f.js + ' ms') + ' · ' + f.lv + ' · ' + f.d + ' · ' + f.at + ' s'; }).join('\n') : 'aucun');

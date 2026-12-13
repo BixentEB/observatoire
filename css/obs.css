@@ -1636,3 +1636,4 @@ body.at-edge [data-z="1"]:not([disabled]) { color: #ffd690; border-color: rgba(2
 .proj-video { margin: 18px 0 26px; }
 .proj-video video { display: block; width: 100%; max-width: 860px; aspect-ratio: 16 / 9; background: #05070f; border-radius: 10px; border: 1px solid var(--line, rgba(170, 180, 220, .14)); }
 .proj-video figcaption { margin-top: 8px; color: var(--faint); font: 11.5px var(--mono); letter-spacing: .03em; }
+.gl-lost { position: fixed; z-index: 9998; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 18px; border-radius: 10px; background: rgba(5, 7, 16, .92); border: 1px solid rgba(255, 178, 62, .4); color: #ffd9a0; font: 13px var(--body); }

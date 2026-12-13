@@ -54,6 +54,13 @@
     var cv = renderer.domElement; cv.id = 'cv'; cv.setAttribute('aria-hidden', 'true');
     stage.insertBefore(cv, stage.firstChild);
     engine.canvas = cv;
+    // la carte graphique peut « décrocher » (pilote, mémoire, veille) : au lieu d'une scène figée, on recharge proprement
+    cv.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault(); engine.lost = true;
+      var m = document.createElement('div'); m.className = 'gl-lost'; m.textContent = 'La carte graphique a décroché — reprise en cours…'; document.body.appendChild(m);
+      setTimeout(function () { location.reload(); }, 3500);
+    });
+    cv.addEventListener('webglcontextrestored', function () { location.reload(); });
     // la molette au-dessus d'une étiquette doit quand même zoomer la scène
     stage.addEventListener('wheel', function (e) {
       if (e.target === cv) return;
