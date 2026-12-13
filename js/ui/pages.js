@@ -102,6 +102,7 @@
       '<p class="p-kicker">Méthode</p><h1>Un humain, des IA, et beaucoup de ciel</h1>',
       infoTabs('projet'),
       '<p class="lead">L\'Observatoire est né d\'une envie simple : pouvoir se promener dans l\'espace tel qu\'il est vraiment, cliquer sur un astre et en apprendre un peu plus, sans jamais se faire raconter d\'histoires.</p>',
+      '<figure class="proj-video"><video controls playsinline preload="none" poster="assets/video/presentation.jpg" src="assets/video/presentation.mp4"></video><figcaption>La visite en 2 minutes 20, racontée par Nox (voix de synthèse).</figcaption></figure>',
       '<h2>Qui le fait</h2>',
       '<p>Je m\'appelle Vincent, et je fais aussi <a href="https://codexmental.com">Codex Mental</a>, mon site d\'articles, de réflexions et d\'expériences. Je n\'ai aucune formation scientifique ni astronomique : juste de la curiosité, beaucoup de questions, et le goût des choses bien faites. C\'est justement pour ça que l\'Observatoire tient à sa règle d\'or : le visuel peut être adapté, les données jamais. Et quand une chose n\'est pas connue, on le dit.</p>',
       '<p>Mes propres idées sur l\'espace ont leur coin à part, les <a href="#/hypotheses">Hypothèses</a> : des pistes personnelles, spéculatives, à côté d\'hypothèses célèbres proposées par des chercheurs, jamais mêlées aux données.</p>',

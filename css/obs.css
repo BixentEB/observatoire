@@ -1631,3 +1631,8 @@ body.at-edge [data-z="1"]:not([disabled]) { color: #ffd690; border-color: rgba(2
   .an-zl { font-size: 17px; } .an-el { font-size: 15.5px; } .an-ml, .an-tick { font-size: 14px; } .an-cl { font-size: 14px; }
   .an-fig::after { content: '← glisser pour voir toute la coupe →'; display: block; text-align: center; font: 10.5px var(--mono); color: var(--faint); margin-top: 4px; position: sticky; left: 0; }
 }
+
+/* Méthode › Le projet : vidéo de présentation */
+.proj-video { margin: 18px 0 26px; }
+.proj-video video { display: block; width: 100%; max-width: 860px; aspect-ratio: 16 / 9; background: #05070f; border-radius: 10px; border: 1px solid var(--line, rgba(170, 180, 220, .14)); }
+.proj-video figcaption { margin-top: 8px; color: var(--faint); font: 11.5px var(--mono); letter-spacing: .03em; }
