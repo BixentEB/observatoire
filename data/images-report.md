@@ -1,8 +1,8 @@
-# Bibliothèque d'images — rapport du 2026-12-03 03:03 UTC
+# Bibliothèque d'images — rapport du 2027-01-02 10:46 UTC
 
 ## Galaxie d'Andromède (`m31`)
 - Identification : **Q2469** — recherche « Andromeda Galaxy », confiance moyenne
-    candidat Q2469 « galaxie d'Andromède » — nature : quasar, astronomical radio source, infrared source, astrophysical x-ray source — retenu
+    candidat Q2469 « galaxie d'Andromède » — nature : spiral galaxy, active galaxy, astronomical radio source, astrophysical x-ray source — retenu
 - Image principale Wikidata (P18) : M31-Andromede-16-09-2023-Hamois.jpg
 - Fichier : [M31-Andromede-16-09-2023-Hamois.jpg](https://commons.wikimedia.org/wiki/File:M31-Andromede-16-09-2023-Hamois.jpg) — 8161 × 5395
 - Licence : CC BY-SA 2.5 ✔
@@ -26,7 +26,7 @@
 - Crédit : This media was produced by the Hubble Space Telescope and shared by the European Space Agency under the identifier heic2607b. This tag does not indicate the copyright status of the attached work. A normal copyright tag is still required. See Commons:Licensing.
 - Nature détectée : **photo**
 - Description : This newly processed image comes from data originally captured by the NASA/ESA Hubble Space Telescope in 1999 and 2000. Updated image-processing technology allows for this archival image to be best compared with more rec
-- Téléchargé et converti : 480 px 31 Ko, 1024 px 169 Ko
+- Fichier inchangé : rien à télécharger.
 - Candidats NASA (à valider, non utilisés) :
   - PIA03606 — « Most Detailed Image of the Crab Nebula » (JPL, 2005-12-01) https://images.nasa.gov/details/PIA03606
   - GSFC_20171208_Archive_e000053 — « Observatories Combine to Crack Open the Crab Nebula » (GSFC, 2017-12-08) https://images.nasa.gov/details/GSFC_20171208_Archive_e000053
@@ -124,7 +124,7 @@
 
 ## Terre (`terre`)
 - Identification : **Q2** — recherche « Earth », confiance moyenne
-    candidat Q2 « Terre » — nature : inner planet of the solar system, geographic location, region — retenu
+    candidat Q2 « Terre » — nature : inner planet of the solar system, geographic location, region, geolocatable entity — retenu
 - Image principale Wikidata (P18) : The Blue Marble (5052124705).jpg
 - Fichier : [The Blue Marble (5052124705).jpg](https://commons.wikimedia.org/wiki/File:The_Blue_Marble_(5052124705).jpg) — 1536 × 1152
 - Licence : No restrictions ✔
@@ -215,6 +215,9 @@
 
 ## Pluton (`pluton`)
 - Identification : **Q339** — recherche « Pluto », confiance moyenne
+    candidat Q108732 « Pluto » — nature : fictional dog, animated character, comics character, disney core universe character — écarté (nature)
+    candidat Q152262 « Pluton » — nature : roman deity — écarté (nature)
+    candidat Q2378643 « Pluto » — nature : taxon — écarté (nature)
     candidat Q339 « Pluton » — nature : plutoid, dwarf planet, trans-neptunian object, planet — retenu
 - Image principale Wikidata (P18) : Global LORRI mosaic of Pluto in true colour.jpg
 - Fichier : [Global LORRI mosaic of Pluto in true colour.jpg](https://commons.wikimedia.org/wiki/File:Global_LORRI_mosaic_of_Pluto_in_true_colour.jpg) — 883 × 882
@@ -277,6 +280,7 @@
 - Identification : **Q3134** — recherche « Callisto », confiance moyenne
     candidat Q25937107 « Callisto » — nature : male given name — écarté (nature)
     candidat Q5022802 « Callisto » — nature : taxon — écarté (nature)
+    candidat Q36855726 « Callisto » — nature : family name — écarté (nature)
     candidat Q87904727 « Callisto » — nature : unisex given name — écarté (nature)
     candidat Q3134 « Callisto » — nature : moon of jupiter, regular moon — retenu
 - Image principale Wikidata (P18) : Callisto - July 8 1979 (38926064465).jpg
@@ -295,6 +299,7 @@
     candidat Q779016 « Titan » — nature : literary work — écarté (nature)
     candidat Q7809721 « Titan » — nature : video game — écarté (nature)
     candidat Q4354440 « Titan » — nature : literary work — écarté (nature)
+    candidat Q12804171 « Titan » — nature : family name — écarté (nature)
     candidat Q2565 « Titan » — nature : moon of saturn, regular moon — retenu
 - Image principale Wikidata (P18) : Titan in true color by Kevin M. Gill.jpg
 - Fichier : [Titan in true color by Kevin M. Gill.jpg](https://commons.wikimedia.org/wiki/File:Titan_in_true_color_by_Kevin_M._Gill.jpg) — 750 × 750
@@ -670,4 +675,4 @@
 - Fichier inchangé : rien à télécharger.
 
 ---
-Téléchargements : 1. Poids total des images : 5424 Ko.
+Téléchargements : 0. Poids total des images : 5424 Ko.
